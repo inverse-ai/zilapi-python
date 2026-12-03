@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    # GitHub-hosted: a public repository must never run pull-request code on a self-hosted runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13']
+    container:
+      image: python:${{ matrix.python }}-slim
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: pip install --quiet --no-cache-dir --root-user-action=ignore -e ".[dev]"
+      - name: Lint
+        if: matrix.python == '3.12'
+        run: ruff check --output-format=full .
+      - name: Format
+        if: matrix.python == '3.12'
+        run: ruff format --check .
+      - name: Types
+        if: matrix.python == '3.12'
+        run: mypy --strict src tests
+      - run: pytest -q
