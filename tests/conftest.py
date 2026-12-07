@@ -38,7 +38,7 @@ def job_data(status: str = "succeeded", identifier: str = "j1", size: int | None
         id=identifier,
         object="job",
         task="denoise",
-        model="zilapi/nr-4.1",
+        model="zilapi/nr-4.0",
         status=status,
         progress=1.0,
         input={"file": "f1", "duration_seconds": 2.0},
@@ -67,7 +67,7 @@ def mock_job(size: int | None = None) -> Any:
 
 def model_data() -> dict[str, Any]:
     return dict(
-        id="zilapi/nr-4.1",
+        id="zilapi/nr-4.0",
         object="model",
         task="denoise",
         name="NR",

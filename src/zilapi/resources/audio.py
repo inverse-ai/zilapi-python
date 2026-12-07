@@ -9,6 +9,7 @@ from ..types import File, Job
 if TYPE_CHECKING:
     from .._client import AsyncZilAPI, ZilAPI
 
+# The model used before 0.5.1 by default; requests now omit `model`, so the API picks the task default.
 FILLER_MODEL = "zilapi/filler-1.0"
 
 
@@ -34,9 +35,9 @@ class Audio:
         self._client = client
 
     def denoise(
-        self, *, file: str | File, model: str | None = "zilapi/nr-4.1", idempotency_key: str | None = None
+        self, *, file: str | File, model: str | None = None, idempotency_key: str | None = None
     ) -> Job:
-        """Submit a ready file for denoising."""
+        """Submit a ready file for denoising. ``model=None`` (the default) uses the API's default model."""
         body = {"file": file.id if isinstance(file, File) else file}
         if model is not None:
             body["model"] = model
@@ -52,7 +53,7 @@ class Audio:
         *,
         file: str | File | None = None,
         input_url: str | None = None,
-        model: str | None = FILLER_MODEL,
+        model: str | None = None,
         timestamps_only: bool = False,
         idempotency_key: str | None = None,
     ) -> Job:
@@ -78,9 +79,9 @@ class AsyncAudio:
         self._client = client
 
     async def denoise(
-        self, *, file: str | File, model: str | None = "zilapi/nr-4.1", idempotency_key: str | None = None
+        self, *, file: str | File, model: str | None = None, idempotency_key: str | None = None
     ) -> Job:
-        """Submit a ready file for denoising."""
+        """Submit a ready file for denoising. ``model=None`` (the default) uses the API's default model."""
         body = {"file": file.id if isinstance(file, File) else file}
         if model is not None:
             body["model"] = model
@@ -96,7 +97,7 @@ class AsyncAudio:
         *,
         file: str | File | None = None,
         input_url: str | None = None,
-        model: str | None = FILLER_MODEL,
+        model: str | None = None,
         timestamps_only: bool = False,
         idempotency_key: str | None = None,
     ) -> Job:

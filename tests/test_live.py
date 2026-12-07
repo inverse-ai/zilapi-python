@@ -47,7 +47,7 @@ def test_live_sync(live_config: tuple[str, str], wav: Path, tmp_path: Path) -> N
     with ZilAPI(key, base_url=url) as client:
         assert client.me().account_id
         assert client.models.list()
-        assert client.models.get("zilapi/nr-4.1").id == "zilapi/nr-4.1"
+        assert client.models.get("zilapi/nr-4.0").id == "zilapi/nr-4.0"
         assert client.credits.retrieve().currency == "usd"
         file = client.files.create(wav)
         job = client.jobs.wait(client.audio.denoise(file=file), timeout=300)
@@ -69,7 +69,7 @@ async def test_live_async(live_config: tuple[str, str], wav: Path, tmp_path: Pat
     async with AsyncZilAPI(key, base_url=url) as client:
         assert (await client.me()).account_id
         assert await client.models.list()
-        assert (await client.models.get("zilapi/nr-4.1")).id == "zilapi/nr-4.1"
+        assert (await client.models.get("zilapi/nr-4.0")).id == "zilapi/nr-4.0"
         assert (await client.credits.retrieve()).currency == "usd"
         file = await client.files.create(wav)
         job = await client.jobs.wait(await client.audio.denoise(file=file), timeout=300)

@@ -25,6 +25,7 @@ from ..types import File, Job, JobError, JobOutputFile
 if TYPE_CHECKING:
     from .._client import AsyncZilAPI, ZilAPI
 
+# The model used before 0.5.1 by default; requests now omit `model`, so the API picks the task default.
 BGR_MODEL = "zilapi/bgr-1.0"
 PATH = "/v1/image/remove-background"
 # Images take seconds, so poll every second for the first minute, then every five seconds. The
@@ -270,14 +271,14 @@ class Images:
         input_url: str | None = None,
         filename: str | None = None,
         content_type: str | None = None,
-        model: str | None = BGR_MODEL,
+        model: str | None = None,
         webhook_url: str | None = None,
         end_user: str | None = None,
         wait: bool = True,
         timeout: float | None = WAIT_TIMEOUT,
         idempotency_key: str | None = None,
     ) -> BackgroundRemoval:
-        """Remove an image's background (``zilapi/bgr-1.0``, $0.01 per image).
+        """Remove an image's background (the API's default model unless ``model`` is given; $0.01 per image).
 
         Pass exactly one input: ``image`` (a local path, bytes or a seekable binary stream, sent in one
         multipart request; above 20 MiB it is streamed with ``files.create`` instead), ``file`` (an
@@ -328,14 +329,14 @@ class AsyncImages:
         input_url: str | None = None,
         filename: str | None = None,
         content_type: str | None = None,
-        model: str | None = BGR_MODEL,
+        model: str | None = None,
         webhook_url: str | None = None,
         end_user: str | None = None,
         wait: bool = True,
         timeout: float | None = WAIT_TIMEOUT,
         idempotency_key: str | None = None,
     ) -> AsyncBackgroundRemoval:
-        """Remove an image's background (``zilapi/bgr-1.0``, $0.01 per image).
+        """Remove an image's background (the API's default model unless ``model`` is given; $0.01 per image).
 
         Pass exactly one input: ``image`` (a local path, bytes or a seekable binary stream, sent in one
         multipart request; above 20 MiB it is streamed with ``files.create`` instead), ``file`` (an

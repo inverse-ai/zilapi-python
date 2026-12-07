@@ -37,11 +37,11 @@ from zilapi import ZilAPI
 with ZilAPI() as client:
     me = client.me()
     models = client.models.list()
-    model = client.models.get("zilapi/nr-4.1")
+    model = client.models.get("zilapi/nr-4.0")
     credits = client.credits.retrieve()
 
     file = client.files.create("recording.wav")  # Upload and wait for validation.
-    job = client.audio.denoise(file=file)  # Defaults to zilapi/nr-4.1.
+    job = client.audio.denoise(file=file)  # Uses the API's default Noise Removal model.
     job = client.jobs.wait(job)
     if job.succeeded:
         path = client.jobs.download(job, "clean.mp3")
