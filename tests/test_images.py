@@ -106,8 +106,8 @@ async def test_local_image_is_one_multipart_request_then_waits(client: Any, tmp_
     assert "authorization" in request.headers
     parts = multipart_parts(request)
     assert parts["file"] == ("photo.jpg", "image/jpeg", PNG)
-    assert parts["model"][2] == b"zilapi/bgr-1.0" and parts["end_user"][2] == b"user-42"
-    assert set(parts) == {"file", "model", "end_user"}
+    assert parts["end_user"][2] == b"user-42"
+    assert set(parts) == {"file", "end_user"}  # no model: the API picks the task default (0.5.1)
     assert poll.call_count == 2
     assert client._test_clock.sleeps == [1.0]  # Image cadence: one second, not the audio 15 s.
     assert result.succeeded and result.status == "succeeded" and result.error is None
@@ -164,7 +164,6 @@ async def test_file_and_input_url_send_json(client: Any) -> None:
     assert request.headers["idempotency-key"] == "fixed"
     assert json.loads(request.content) == {
         "file": "f1",
-        "model": "zilapi/bgr-1.0",
         "webhook_url": "https://example.com/hooks/zilapi",
     }
     await call(client.images.remove_background(input_url="https://example.com/p.jpg", model=None, wait=False))
@@ -320,7 +319,7 @@ async def test_large_local_image_streams_through_files_create(
     request = job.calls[0].request
     assert request.headers["content-type"] == "application/json"
     assert request.headers["idempotency-key"] == "op-1"
-    assert json.loads(request.content) == {"file": "f1", "model": "zilapi/bgr-1.0", "end_user": "u1"}
+    assert json.loads(request.content) == {"file": "f1", "end_user": "u1"}
 
 
 def test_file_key_fits_the_upload_limit() -> None:

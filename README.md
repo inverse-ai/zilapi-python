@@ -1,6 +1,6 @@
 # ZilAPI Python SDK
 
-`zilapi` 0.5.0 supports Python 3.9-3.13 with synchronous and asynchronous clients.
+`zilapi` 0.5.1 supports Python 3.9-3.13 with synchronous and asynchronous clients.
 Its only runtime dependency is `httpx`. Responses are frozen, typed dataclasses;
 unknown fields are preserved in `.raw`. Timestamps are timezone-aware `datetime` objects.
 `JobStatus` and `FileStatus` document known states; status fields accept new server values.
@@ -37,11 +37,11 @@ from zilapi import ZilAPI
 with ZilAPI() as client:
     me = client.me()
     models = client.models.list()
-    model = client.models.get("zilapi/nr-4.1")
+    model = client.models.get("zilapi/nr-4.0")
     credits = client.credits.retrieve()
 
     file = client.files.create("recording.wav")  # Upload and wait for validation.
-    job = client.audio.denoise(file=file)  # Defaults to zilapi/nr-4.1.
+    job = client.audio.denoise(file=file)  # Uses the API's default Noise Removal model.
     job = client.jobs.wait(job)
     if job.succeeded:
         path = client.jobs.download(job, "clean.mp3")

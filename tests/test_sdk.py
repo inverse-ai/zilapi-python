@@ -33,7 +33,7 @@ async def test_config(monkeypatch: pytest.MonkeyPatch, me_data: dict[str, Any]) 
         assert headers["authorization"] == f"Bearer {KEY}"
         assert headers["accept"] == "application/json"
         assert headers["x-custom"] == "yes"
-        assert headers["user-agent"].startswith("zilapi-python/0.5.0 python/")
+        assert headers["user-agent"].startswith("zilapi-python/0.5.1 python/")
         assert "httpx/" in headers["user-agent"]
         other = c.with_options(max_retries=0, timeout=3.0)
         assert other._http_client is c._http_client
@@ -58,7 +58,7 @@ async def test_config(monkeypatch: pytest.MonkeyPatch, me_data: dict[str, Any]) 
 async def test_resources(client: Any, me_data: dict[str, Any]) -> None:
     respx.get(BASE + "/v1/me").respond(json=me_data)
     respx.get(BASE + "/v1/models").respond(json={"object": "list", "data": [model_data()]})
-    respx.get(BASE + "/v1/models/zilapi/nr-4.1").respond(json=model_data())
+    respx.get(BASE + "/v1/models/zilapi/nr-4.0").respond(json=model_data())
     respx.get(BASE + "/v1/credits").respond(
         json=dict(balance_micros=10, reserved_micros=2, available_micros=8, currency="usd", display="$0.01")
     )
@@ -70,7 +70,7 @@ async def test_resources(client: Any, me_data: dict[str, Any]) -> None:
     respx.get(BASE + "/v1/jobs/j1/output").respond(json=dict(url=SIGNED, expires_at=DATE, filename="a.mp3"))
     assert (await call(client.me())).account_id == "a1"
     assert len(await call(client.models.list())) == 1
-    model = await call(client.models.get("zilapi/nr-4.1"))
+    model = await call(client.models.get("zilapi/nr-4.0"))
     assert model.pricing.unit_price_micros == 5 and model.output.bitrate_kbps is None
     for bad in ("bad", "a/b/c"):
         with pytest.raises(ValueError):
@@ -182,7 +182,7 @@ async def test_retries(client: Any, me_data: dict[str, Any]) -> None:
 async def test_denoise(client: Any) -> None:
     route = respx.post(BASE + "/v1/audio/denoise").respond(202, json=job_data())
     await call(client.audio.denoise(file=File.from_dict(file_data()), idempotency_key="fixed"))
-    assert json.loads(route.calls[-1].request.content) == {"file": "f1", "model": "zilapi/nr-4.1"}
+    assert json.loads(route.calls[-1].request.content) == {"file": "f1"}
     assert route.calls[-1].request.headers["idempotency-key"] == "fixed"
     await call(client.audio.denoise(file="f1", model=None))
     assert json.loads(route.calls[-1].request.content) == {"file": "f1"}
@@ -329,7 +329,7 @@ async def test_pages(client: Any) -> None:
             for i in (1, 2, 3)
         ]
     )
-    iterator = client.jobs.list(limit=1, status="succeeded", model="zilapi/nr-4.1")
+    iterator = client.jobs.list(limit=1, status="succeeded", model="zilapi/nr-4.0")
     assert not route.called
     if isinstance(client, AsyncZilAPI):
         found = [job.id async for job in iterator]
@@ -337,7 +337,7 @@ async def test_pages(client: Any) -> None:
         found = [job.id for job in iterator]
     assert found == ["j1", "j2", "j3"]
     assert route.calls[-1].request.url.params == httpx.QueryParams(
-        dict(limit=1, status="succeeded", model="zilapi/nr-4.1", cursor="3")
+        dict(limit=1, status="succeeded", model="zilapi/nr-4.0", cursor="3")
     )
     route.respond(json={"data": [], "next_cursor": None})
     page = await call(client.jobs.list_page(cursor="c"))

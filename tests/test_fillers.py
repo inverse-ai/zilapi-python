@@ -41,13 +41,12 @@ def filler_job(status: str = "succeeded", report: dict[str, Any] | None = REPORT
 async def test_remove_fillers_request_bodies(client: Any) -> None:
     route = respx.post(BASE + "/v1/audio/remove-fillers").respond(202, json=filler_job("queued", None))
     job = await call(client.audio.remove_fillers(file=File.from_dict(file_data()), idempotency_key="fixed"))
-    assert json.loads(route.calls[-1].request.content) == {"file": "f1", "model": "zilapi/filler-1.0"}
+    assert json.loads(route.calls[-1].request.content) == {"file": "f1"}
     assert route.calls[-1].request.headers["idempotency-key"] == "fixed"
     assert job.result is None and job.fillers is None
     await call(client.audio.remove_fillers(input_url="https://example.com/a.wav", timestamps_only=True))
     assert json.loads(route.calls[-1].request.content) == {
         "input_url": "https://example.com/a.wav",
-        "model": "zilapi/filler-1.0",
         "options": {"timestamps_only": True},
     }
     await call(client.audio.remove_fillers(file="f1", model=None))

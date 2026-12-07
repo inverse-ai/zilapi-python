@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- `audio.denoise()`, `audio.remove_fillers()` and `images.remove_background()` no longer pin a model: by
+  default the request omits `model` and the API uses the task's default model (Noise Removal is now
+  `zilapi/nr-4.0`). Pass `model=` to choose one explicitly. 0.5.0 sent `zilapi/nr-4.1`, `zilapi/filler-1.0`
+  and `zilapi/bgr-1.0`; those models stay available, so 0.5.0 keeps working.
+
 ## 0.5.0
 
 First release on PyPI.
