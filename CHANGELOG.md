@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- `audio.enhance()` (Speech Enhancement, `POST /v1/audio/enhance`) and `audio.separate()` (Vocal Separation,
+  `POST /v1/audio/separate`, outputs `vocals` and `instrumental`), sync and async: pass a ready `file` or an
+  https `input_url`.
+- `audio.denoise()` accepts `input_url` as well as `file` (exactly one). Calls that pass `file=` are unchanged.
+- Every audio method raises `ValueError` before any request unless exactly one of `file` / `input_url` is given.
+
 ## 0.5.1
 
 - `audio.denoise()`, `audio.remove_fillers()` and `images.remove_background()` no longer pin a model: by

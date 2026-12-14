@@ -1,6 +1,6 @@
 # ZilAPI Python SDK
 
-`zilapi` 0.5.1 supports Python 3.9-3.13 with synchronous and asynchronous clients.
+`zilapi` 0.6.0 supports Python 3.9-3.13 with synchronous and asynchronous clients.
 Its only runtime dependency is `httpx`. Responses are frozen, typed dataclasses;
 unknown fields are preserved in `.raw`. Timestamps are timezone-aware `datetime` objects.
 `JobStatus` and `FileStatus` document known states; status fields accept new server values.
@@ -140,6 +140,28 @@ with ZilAPI() as client:
 `timestamps_only=True` skips the edited audio: the job has only the `fillers` output, and
 `output_duration_seconds` is `None`. The price is the same. In `jobs.list()` the report is a summary
 (`segments` is `None`); `jobs.retrieve()` returns every segment.
+
+## Noise removal, speech enhancement and vocal separation
+
+Each takes a ready `file` (a `File` or its ID) or an https `input_url` the API downloads; pass exactly one.
+Audio is billed by the millisecond with a 1-second minimum. `model=None` uses the API's default model.
+
+- `audio.denoise()` (`POST /v1/audio/denoise`, Noise Removal, $0.033 per audio minute) removes background
+  noise and keeps the voice. Output: `audio`.
+- `audio.enhance()` (`POST /v1/audio/enhance`, Speech Enhancement, $0.043 per audio minute) turns noisy,
+  echoey, muffled or phone-quality speech into clear speech. Output: `audio`.
+- `audio.separate()` (`POST /v1/audio/separate`, Vocal Separation, $0.033 per audio minute) splits a
+  recording into two outputs: `vocals` (the voice) and `instrumental` (everything else).
+
+```python
+from zilapi import ZilAPI
+
+with ZilAPI() as client:
+    job = client.jobs.wait(client.audio.separate(input_url="https://example.com/interview.wav"))
+    if job.succeeded:
+        client.jobs.download(job, "interview-voice.mp3", name="vocals")
+        client.jobs.download(job, "interview-background.mp3", name="instrumental")
+```
 
 ## Background removal
 

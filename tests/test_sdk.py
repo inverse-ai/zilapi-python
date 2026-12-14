@@ -33,7 +33,7 @@ async def test_config(monkeypatch: pytest.MonkeyPatch, me_data: dict[str, Any]) 
         assert headers["authorization"] == f"Bearer {KEY}"
         assert headers["accept"] == "application/json"
         assert headers["x-custom"] == "yes"
-        assert headers["user-agent"].startswith("zilapi-python/0.5.1 python/")
+        assert headers["user-agent"].startswith(f"zilapi-python/{zilapi.__version__} python/")
         assert "httpx/" in headers["user-agent"]
         other = c.with_options(max_retries=0, timeout=3.0)
         assert other._http_client is c._http_client
