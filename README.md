@@ -165,9 +165,10 @@ with ZilAPI() as client:
         client.jobs.download(job, "interview-background.mp3", name="instrumental")
 ```
 
-`jobs.wait()` returns once a job has succeeded, failed or been canceled. On a bill-after account a finished
-job can sit in `payment_required` until it is paid, and `wait()` keeps polling (up to its 24-hour default);
-pass `timeout=`, or download the output, which pays it from your credit first.
+This example assumes the usual prepaid account. `jobs.wait()` returns once a job has succeeded, failed or
+been canceled; it does not stop on `payment_required`. On a bill-after account, poll with `jobs.retrieve()`
+instead and download the outputs when the job is `succeeded` or `payment_required` (the output request pays
+a `payment_required` job from your credit first, or answers `402`).
 
 ## Background removal
 
