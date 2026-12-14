@@ -49,3 +49,23 @@ async def test_audio_methods_need_exactly_one_input(client: Any, method: str, kw
     with pytest.raises(ValueError, match="exactly one"):
         await call(getattr(client.audio, method)(**kwargs))
     assert route.call_count == 0
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("denoise", "/v1/audio/denoise"),
+        ("enhance", "/v1/audio/enhance"),
+        ("separate", "/v1/audio/separate"),
+        ("remove_fillers", "/v1/audio/remove-fillers"),
+    ],
+)
+@respx.mock
+async def test_audio_methods_forward_webhook_and_end_user(client: Any, method: str, path: str) -> None:
+    route = respx.post(BASE + path).respond(202, json=job_data())
+    create = getattr(client.audio, method)
+    extra = {"webhook_url": "https://app.example.com/hooks/zilapi", "end_user": "user-42"}
+    await call(create(input_url=URL_IN, **extra))
+    assert json.loads(route.calls[-1].request.content) == {"input_url": URL_IN, **extra}
+    await call(create(file="f1", webhook_url=None, end_user=None))
+    assert json.loads(route.calls[-1].request.content) == {"file": "f1"}

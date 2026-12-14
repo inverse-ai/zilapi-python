@@ -145,6 +145,8 @@ with ZilAPI() as client:
 
 Each takes a ready `file` (a `File` or its ID) or an https `input_url` the API downloads; pass exactly one.
 Audio is billed by the millisecond with a 1-second minimum. `model=None` uses the API's default model.
+Every audio method (including `remove_fillers()`) also takes optional `webhook_url` (where the signed
+`job.succeeded` / `job.failed` webhook goes) and `end_user` (your ID for the person or tenant the job is for).
 
 - `audio.denoise()` (`POST /v1/audio/denoise`, Noise Removal, $0.033 per audio minute) removes background
   noise and keeps the voice. Output: `audio`.
@@ -162,6 +164,10 @@ with ZilAPI() as client:
         client.jobs.download(job, "interview-voice.mp3", name="vocals")
         client.jobs.download(job, "interview-background.mp3", name="instrumental")
 ```
+
+`jobs.wait()` returns once a job has succeeded, failed or been canceled. On a bill-after account a finished
+job can sit in `payment_required` until it is paid, and `wait()` keeps polling (up to its 24-hour default);
+pass `timeout=`, or download the output, which pays it from your credit first.
 
 ## Background removal
 
@@ -290,7 +296,8 @@ immediately. Storage PUTs allow three retries. Downloads use the client's retry 
 
 Creating POSTs generate an idempotency key once and reuse it on retries (a local image is read
 once, so a retry resends the same bytes). Supply `idempotency_key` to `files.create()`,
-`audio.denoise()` or `images.remove_background()` when coordinating your
+any audio method (`denoise()`, `enhance()`, `separate()`, `remove_fillers()`) or
+`images.remove_background()` when coordinating your
 own retries; use the same key only with the same body. The server retains replay
 records for 24 hours. File completion uses `<key>:complete`, so file-create keys
 are limited to 246 characters to keep both keys within the API's 255-character limit.

@@ -6,6 +6,7 @@
   `POST /v1/audio/separate`, outputs `vocals` and `instrumental`), sync and async: pass a ready `file` or an
   https `input_url`.
 - `audio.denoise()` accepts `input_url` as well as `file` (exactly one). Calls that pass `file=` are unchanged.
+- Every audio method takes optional `webhook_url` and `end_user`, like `images.remove_background()`.
 - Every audio method raises `ValueError` before any request unless exactly one of `file` / `input_url` is given.
 
 ## 0.5.1
