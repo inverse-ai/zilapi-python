@@ -1,6 +1,6 @@
 # ZilAPI Python SDK
 
-`zilapi` 0.5.1 supports Python 3.9-3.13 with synchronous and asynchronous clients.
+`zilapi` 0.6.0 supports Python 3.9-3.13 with synchronous and asynchronous clients.
 Its only runtime dependency is `httpx`. Responses are frozen, typed dataclasses;
 unknown fields are preserved in `.raw`. Timestamps are timezone-aware `datetime` objects.
 `JobStatus` and `FileStatus` document known states; status fields accept new server values.
@@ -141,6 +141,35 @@ with ZilAPI() as client:
 `output_duration_seconds` is `None`. The price is the same. In `jobs.list()` the report is a summary
 (`segments` is `None`); `jobs.retrieve()` returns every segment.
 
+## Noise removal, speech enhancement and vocal separation
+
+Each takes a ready `file` (a `File` or its ID) or an https `input_url` the API downloads; pass exactly one.
+Audio is billed by the millisecond with a 1-second minimum. `model=None` uses the API's default model.
+Every audio method (including `remove_fillers()`) also takes optional `webhook_url` (where the signed
+`job.succeeded` / `job.failed` webhook goes) and `end_user` (your ID for the person or tenant the job is for).
+
+- `audio.denoise()` (`POST /v1/audio/denoise`, Noise Removal, $0.033 per audio minute) removes background
+  noise and keeps the voice. Output: `audio`.
+- `audio.enhance()` (`POST /v1/audio/enhance`, Speech Enhancement, $0.043 per audio minute) turns noisy,
+  echoey, muffled or phone-quality speech into clear speech. Output: `audio`.
+- `audio.separate()` (`POST /v1/audio/separate`, Vocal Separation, $0.033 per audio minute) splits a
+  recording into two outputs: `vocals` (the voice) and `instrumental` (everything else).
+
+```python
+from zilapi import ZilAPI
+
+with ZilAPI() as client:
+    job = client.jobs.wait(client.audio.separate(input_url="https://example.com/interview.wav"))
+    if job.succeeded:
+        client.jobs.download(job, "interview-voice.mp3", name="vocals")
+        client.jobs.download(job, "interview-background.mp3", name="instrumental")
+```
+
+This example assumes the usual prepaid account. `jobs.wait()` returns once a job has succeeded, failed or
+been canceled; it does not stop on `payment_required`. On a bill-after account, poll with `jobs.retrieve()`
+instead and download the outputs when the job is `succeeded` or `payment_required` (the output request pays
+a `payment_required` job from your credit first, or answers `402`).
+
 ## Background removal
 
 `images.remove_background()` (`POST /v1/image/remove-background`, model `zilapi/bgr-1.0`, $0.01 per
@@ -268,7 +297,8 @@ immediately. Storage PUTs allow three retries. Downloads use the client's retry 
 
 Creating POSTs generate an idempotency key once and reuse it on retries (a local image is read
 once, so a retry resends the same bytes). Supply `idempotency_key` to `files.create()`,
-`audio.denoise()` or `images.remove_background()` when coordinating your
+any audio method (`denoise()`, `enhance()`, `separate()`, `remove_fillers()`) or
+`images.remove_background()` when coordinating your
 own retries; use the same key only with the same body. The server retains replay
 records for 24 hours. File completion uses `<key>:complete`, so file-create keys
 are limited to 246 characters to keep both keys within the API's 255-character limit.
