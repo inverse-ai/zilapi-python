@@ -132,7 +132,7 @@ class _Result:
 
     @property
     def expires_at(self) -> datetime | None:
-        """When the outputs are deleted (7 days after success)."""
+        """When the outputs are deleted (24 hours after success)."""
         return self.job.output.expires_at if self.job.output is not None else None
 
 
