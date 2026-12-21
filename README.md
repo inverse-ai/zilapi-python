@@ -93,7 +93,7 @@ expired, or the file was deleted (the SDK deletes the file when a storage upload
 with `UploadError`), it raises `UploadError`; create the file again with a new key. File validation polls start at 0.5 seconds,
 grow by 1.5, and cap at 5 seconds.
 
-`jobs.wait()` fetches immediately, then polls every 15 seconds for the first five
+`jobs.wait()` fetches immediately, then polls every 2 seconds for the first five
 minutes and every 60 seconds thereafter. Its default deadline is 24 hours;
 `timeout=None` waits indefinitely. Failed and canceled jobs are returned, not raised.
 A wait deadline bounds polling delays; an in-flight HTTP request still uses the

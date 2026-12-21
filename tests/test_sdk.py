@@ -349,18 +349,18 @@ async def test_pages(client: Any) -> None:
 async def test_wait(client: Any) -> None:
     route = respx.get(BASE + "/v1/jobs/j1").mock(
         side_effect=[
-            *[httpx.Response(200, json=job_data("processing")) for _ in range(21)],
+            *[httpx.Response(200, json=job_data("processing")) for _ in range(151)],
             httpx.Response(200, json=job_data("failed")),
         ]
     )
     job = await call(client.jobs.wait(Job.from_dict(job_data("queued"))))
-    assert job.status == "failed" and route.call_count == 22
-    assert client._test_clock.sleeps == [15] * 20 + [60]
+    assert job.status == "failed" and route.call_count == 152
+    assert client._test_clock.sleeps == [2] * 150 + [60]
     route.respond(json=job_data("processing"))
     client._test_clock.sleeps.clear()
     with pytest.raises(zilapi.WaitTimeoutError) as caught:
-        await call(client.jobs.wait("j1", timeout=16))
-    assert caught.value.last.status == "processing" and client._test_clock.sleeps == [15, 1]
+        await call(client.jobs.wait("j1", timeout=5))
+    assert caught.value.last.status == "processing" and client._test_clock.sleeps == [2, 2, 1]
     route.respond(json=job_data())
     assert (await call(client.jobs.wait("j1", timeout=None))).succeeded
 

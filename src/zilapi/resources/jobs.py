@@ -112,11 +112,11 @@ class Jobs:
         job_id: str | Job,
         *,
         timeout: float | None = 86400.0,
-        initial_interval: float = 15.0,
+        initial_interval: float = 2.0,
         initial_period: float = 300.0,
         interval: float = 60.0,
     ) -> Job:
-        """Poll immediately, then every 15 seconds for five minutes and every minute thereafter."""
+        """Poll immediately, then every 2 seconds for five minutes and every minute thereafter."""
         validate_poll(timeout, initial_interval, interval)
         validate_poll(initial_period)
         identifier = job_id.id if isinstance(job_id, Job) else job_id
@@ -227,11 +227,11 @@ class AsyncJobs:
         job_id: str | Job,
         *,
         timeout: float | None = 86400.0,
-        initial_interval: float = 15.0,
+        initial_interval: float = 2.0,
         initial_period: float = 300.0,
         interval: float = 60.0,
     ) -> Job:
-        """Poll immediately, then every 15 seconds for five minutes and every minute thereafter."""
+        """Poll immediately, then every 2 seconds for five minutes and every minute thereafter."""
         validate_poll(timeout, initial_interval, interval)
         validate_poll(initial_period)
         identifier = job_id.id if isinstance(job_id, Job) else job_id
