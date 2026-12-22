@@ -2,7 +2,7 @@
 
 Website: [zilapi.com](https://zilapi.com/) · Docs: [zilapi.com/docs](https://zilapi.com/docs/) · Quickstart: [zilapi.com/docs/quickstart](https://zilapi.com/docs/quickstart/) · API reference: [zilapi.com/docs/api](https://zilapi.com/docs/api/)
 
-`zilapi` 0.6.0 supports Python 3.9-3.13 with synchronous and asynchronous clients.
+`zilapi` 0.6.1 supports Python 3.9-3.13 with synchronous and asynchronous clients.
 Its only runtime dependency is `httpx`. Responses are frozen, typed dataclasses;
 unknown fields are preserved in `.raw`. Timestamps are timezone-aware `datetime` objects.
 `JobStatus` and `FileStatus` document known states; status fields accept new server values.
