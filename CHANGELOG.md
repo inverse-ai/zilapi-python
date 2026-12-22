@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- `jobs.wait()` (and every `wait=True` call) polls every 2 seconds for the first five minutes, then every minute
+  (was every 15 seconds): most jobs finish in 2 to 7 seconds, so a wait used to return up to 15 seconds late.
+
 ## 0.6.0
 
 - `audio.enhance()` (Speech Enhancement, `POST /v1/audio/enhance`) and `audio.separate()` (Vocal Separation,
